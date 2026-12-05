@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800" role="img" aria-labelledby="title description">
   <title id="title">ShopLedger application architecture</title>
-  <desc id="description">Express serves the browser UI and dispatches to four API routers. The libraries implement business rules and persist data through store.js. The right panel traces six checkout steps. Teal marks lib/inventory.js and only cancel() in lib/orders.js. The cancellation branch shows how physical stock is restored once.</desc>
+  <desc id="description">Express serves the browser UI and dispatches to four API routers. The libraries implement business rules and persist data through store.js. The right panel traces six checkout steps. Teal marks the stock and cancellation fix. Blue marks the order history and Khata settlement fix.</desc>
   <defs>
     <marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse">
       <path d="M0 0 L9 4.5 L0 9 Z" fill="#64748b"/>
@@ -16,6 +16,8 @@
       .panel { fill: #edf2f7; stroke: #d2dee9; }
       .focus { fill: #d9f5ee; stroke: #188472; }
       .focus-ink { fill: #075449; font-weight: 700; }
+      .history { fill: #e3edff; stroke: #4d71a6; }
+      .history-ink { fill: #1d467d; font-weight: 700; }
       .connector { fill: none; stroke: #64748b; stroke-width: 1.5; }
       .arrow { marker-end: url(#arrow); }
       .step { fill: #24496b; }
@@ -28,7 +30,9 @@
   <text x="32" y="53" class="title">ShopLedger architecture</text>
   <text x="33" y="79">Point of sale, Khata credit ledger and GST invoicing</text>
   <rect x="964" y="46" width="18" height="18" rx="4" class="focus"/>
-  <text x="992" y="60" class="label focus-ink">Ticket modules</text>
+  <text x="992" y="60" class="label focus-ink">Stock and cancellation</text>
+  <rect x="964" y="69" width="18" height="18" rx="4" class="history"/>
+  <text x="992" y="83" class="label history-ink">Order history and Khata</text>
 
   <!-- Browser, Express entry point and configuration. -->
   <g aria-label="Browser, server and configuration">
@@ -65,8 +69,8 @@
     <text x="235" y="286" class="small">List, place and cancel</text>
     <text x="235" y="304" class="small">Checkout steps 2–6</text>
 
-    <rect x="414" y="243" width="174" height="76" rx="9" class="card"/>
-    <text x="426" y="265" class="name">routes/customers.js</text>
+    <rect x="414" y="243" width="174" height="76" rx="9" class="history"/>
+    <text x="426" y="265" class="name history-ink">routes/customers.js</text>
     <text x="426" y="286" class="small">Customer list and settlements</text>
     <text x="426" y="304" class="small">ledger.recordSettlement()</text>
 
@@ -87,18 +91,20 @@
 
     <rect x="228" y="386" width="168" height="77" rx="8" class="card"/>
     <text x="240" y="409" class="name">lib/orders.js</text>
-    <text x="240" y="429" class="small">add() · get() · list()</text>
-    <rect x="237" y="437" width="150" height="20" rx="4" class="focus"/>
+    <text x="240" y="429" class="small">add() · get()</text>
+    <rect x="237" y="437" width="69" height="20" rx="4" class="focus"/>
     <text x="244" y="451" class="small focus-ink">cancel()</text>
+    <rect x="314" y="437" width="73" height="20" rx="4" class="history"/>
+    <text x="322" y="451" class="small history-ink">list()</text>
 
-    <rect x="410" y="386" width="168" height="77" rx="8" class="card"/>
-    <text x="422" y="409" class="name">lib/ledger.js</text>
+    <rect x="410" y="386" width="168" height="77" rx="8" class="history"/>
+    <text x="422" y="409" class="name history-ink">lib/ledger.js</text>
     <text x="422" y="430" class="small">chargeOrderToKhata()</text>
-    <text x="422" y="449" class="small">recordSettlement() → dates</text>
+    <text x="422" y="449" class="small">recordSettlement()</text>
 
-    <rect x="592" y="386" width="174" height="77" rx="8" class="card"/>
-    <text x="604" y="409" class="name">lib/dates.js</text>
-    <text x="604" y="430" class="small">today() · normalizeDateKey()</text>
+    <rect x="592" y="386" width="174" height="77" rx="8" class="history"/>
+    <text x="604" y="409" class="name history-ink">lib/dates.js</text>
+    <text x="604" y="430" class="small">today() · sortableDateKey()</text>
     <text x="604" y="449" class="small">DD/MM/YYYY</text>
 
     <rect x="46" y="476" width="168" height="77" rx="8" class="card"/>
@@ -141,6 +147,7 @@
     <text x="46" y="683" class="name">Cancellation · POST /api/orders/:id/cancel</text>
     <text x="46" y="702" class="small"><tspan class="focus-ink">orders.cancel() → inventory.release()</tspan> · Release finds each product by the saved item.id.</text>
     <text x="46" y="721" class="small">Physical stock is restored once. Wholesale reservations stay in place.</text>
+    <text x="46" y="740" class="small"><tspan class="history-ink">Order history and Khata</tspan> · Calendar-date filtering and numeric settlement amounts.</text>
   </g>
 
   <g aria-label="Numbered flow for placing an order">
